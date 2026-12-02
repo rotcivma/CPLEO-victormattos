@@ -30,6 +30,7 @@ body{
 #app{max-width:var(--col);margin:0 auto;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.55);background:var(--linen)}
 img,svg{display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- shared type ---------- */
@@ -394,6 +395,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
           <select id="r-qtd" name="qtd"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
         <div class="field"><label for="r-msg">um recado para os noivos</label><textarea id="r-msg" name="msg" rows="2"></textarea></div>
         <button class="btn-solid" type="submit">enviar confirmação</button>
+        <a class="btn-line" id="wa-link" target="_blank" rel="noopener" hidden style="margin-top:0">enviar pelo WhatsApp</a>
       </form>
       <a class="btn-line reveal" id="gifts" target="_blank" rel="noopener" style="margin-top:34px">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="9" width="17" height="11.5" rx="1"/><path d="M2.5 9h19v-3h-19zM12 6v14.5M12 6c-2-4-6.5-3.5-6-1 .4 1.6 4 1 6 1zm0 0c2-4 6.5-3.5 6-1-.4 1.6-4 1-6 1z"/></svg>
@@ -440,6 +442,7 @@ const CONFIG = {
    ====================================================================== */
 const $ = s => document.querySelector(s);
 const root = document.documentElement;
+root.classList.add('locked');
 function rng(seed){ let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 function cv(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; }
 function grain(x,w,h,amt,r){ const id=x.getImageData(0,0,w,h), d=id.data; for(let i=0;i<d.length;i+=4){ const n=(r()-.5)*amt; d[i]+=n; d[i+1]+=n; d[i+2]+=n; } x.putImageData(id,0,0); }
@@ -893,7 +896,7 @@ $('#rsvp').addEventListener('submit', async e=>{
   if(!nome){ toast('Por favor, escreva seu nome.'); $('#r-nome').focus(); return; }
   const vai=f.get('vai')==='sim';
   const msg = `Olá, Victor & Lara! Aqui é ${nome}. ${vai ? `Confirmo presença no casamento de vocês em 04/03/2028 — total de ${f.get('qtd')} pessoa(s).` : 'Infelizmente não poderei comparecer ao casamento de vocês, mas estarei torcendo de coração.'}${(f.get('msg')||'').trim() ? `\n\nRecado: ${f.get('msg').trim()}` : ''}`;
-  if(CONFIG.whatsapp){ window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank'); toast('Abrindo o WhatsApp…'); }
+  if(CONFIG.whatsapp){ const a=$('#wa-link'); a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`; a.hidden=false; a.focus(); toast('Toque em “enviar pelo WhatsApp” para concluir.'); }
   else { try{ await navigator.clipboard.writeText(msg); toast('Mensagem copiada! (configure o WhatsApp dos noivos para envio direto)'); }catch(_){ toast('Obrigado! Configure o WhatsApp dos noivos para envio direto.'); } }
 });
 </script>
